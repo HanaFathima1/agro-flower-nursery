@@ -2,6 +2,9 @@
   command = "npm run build"
   publish = "dist"
 
+# Do NOT put VITE_SITE_PASSWORD here — set it in Netlify UI only:
+# Site configuration → Environment variables → VITE_SITE_PASSWORD
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

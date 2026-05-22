@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-env.mjs && tsc -b && vite build && node scripts/post-build.mjs",
+    "build": "node scripts/prepare-env.mjs && node scripts/check-env.mjs && tsc -b && vite build && node scripts/post-build.mjs",
     "setup:env": "cp -n .env.example .env 2>/dev/null || cp .env.example .env && echo 'Created .env — edit VITE_SITE_PASSWORD inside it.'",
     "lint": "eslint .",
     "preview": "vite preview",

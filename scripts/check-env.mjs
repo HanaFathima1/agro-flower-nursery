@@ -1,40 +1,45 @@
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
+import {
+  getBuildPassword,
+  isValidPassword,
+  isNetlifyBuild,
+  parseEnvFile,
+} from './lib/password.mjs';
 
 const root = resolve(import.meta.dirname, '..');
-const envPath = resolve(root, '.env');
 const examplePath = resolve(root, '.env.example');
+const isNetlify = isNetlifyBuild();
+const fromProcess = process.env.VITE_SITE_PASSWORD?.trim() ?? '';
+const password = getBuildPassword(root);
+const fromExample = parseEnvFile(examplePath);
 
-function parsePassword(filePath) {
-  if (!existsSync(filePath)) return '';
-  const content = readFileSync(filePath, 'utf8');
-  const match = content.match(/^VITE_SITE_PASSWORD=(.*)$/m);
-  if (!match) return '';
-  return match[1].trim().replace(/^["']|["']$/g, '');
-}
+if (!isValidPassword(password)) {
+  console.error('\n❌ BUILD FAILED — password not set\n');
 
-const fromEnv = process.env.VITE_SITE_PASSWORD?.trim() ?? '';
-const fromFile = parsePassword(envPath);
-const fromExample = parsePassword(examplePath);
-const password = fromEnv || fromFile;
-
-if (!password) {
-  console.error('\n❌ PASSWORD NOT SET — login screen will NOT appear on Netlify!\n');
-  console.error('   You edited .env.example, but Vite only reads a file named .env\n');
-  console.error('   Fix (run in project folder):\n');
-  console.error('     cp .env.example .env');
-  console.error('     # then edit .env and set VITE_SITE_PASSWORD=your-password');
-  console.error('     npm run build\n');
-  if (fromExample && fromExample !== 'your-secret-password-here') {
-    console.error('\n   ⚠️  Password found in .env.example — copy it to .env:\n');
-    console.error('     cp .env.example .env\n');
+  if (isNetlify) {
+    console.error('   Netlify must provide VITE_SITE_PASSWORD (your .env is not on GitHub).\n');
+    console.error('   1. https://app.netlify.com/sites/paneri-munnuthi/configuration/env');
+    console.error('   2. Add variable:  Key = VITE_SITE_PASSWORD');
+    console.error('      Value = your shop password');
+    console.error('   3. Scopes: Production + Deploy previews + Branch deploys');
+    console.error('   4. Save → Deploys → Trigger deploy\n');
+    if (fromProcess === '' && fromExample && isValidPassword(fromExample)) {
+      console.error('   ⚠️  Password is only in .env.example on GitHub — that does NOT work.');
+      console.error('       Remove it from .env.example and set it in Netlify UI instead.\n');
+    }
+  } else {
+    console.error('   Create .env with:  VITE_SITE_PASSWORD=your-password');
+    console.error('   Then run:  npm run build\n');
   }
+
   process.exit(1);
 }
 
-if (!fromFile && fromExample) {
-  console.warn('\n⚠️  Using password from .env.example — create .env for GitHub/Netlify:\n');
-  console.warn('     cp .env.example .env\n');
+if (isNetlify && fromProcess) {
+  console.log('✓ Password from Netlify environment variable\n');
+} else if (existsSync(resolve(root, '.env'))) {
+  console.log('✓ Password from .env file\n');
+} else {
+  console.log('✓ Site password configured for build\n');
 }
-
-console.log('✓ Site password configured for build\n');

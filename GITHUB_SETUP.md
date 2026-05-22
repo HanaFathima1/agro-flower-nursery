@@ -46,27 +46,48 @@ GitHub will ask you to sign in (browser or token). Use your normal GitHub login.
 4. Build settings (should auto-fill from `netlify.toml`):
    - **Build command:** `npm run build`
    - **Publish directory:** `dist`
-5. **Environment variables** → **Add**:
-   - Key: `VITE_SITE_PASSWORD`
-   - Value: *(same password as in your `.env` file)*
-   - Scopes: all deploy contexts
-6. **Deploy site**
 
 Every time you `git push`, Netlify rebuilds automatically. No more dragging `dist` folder.
 
 ---
 
-## Part 4 — Password on Netlify (required for GitHub deploys)
+## Part 4 — ⚠️ REQUIRED: Password on Netlify (fix “Build failed”)
 
-When Netlify runs `npm run build` in the cloud, it does **not** have your `.env` file.
+If the deploy log shows **`PASSWORD NOT SET`** or **`Build failed`**, this is why:
 
-You **must** set in Netlify:
+- GitHub has your **code** but **not** your `.env` file (password must stay private).
+- Netlify runs `npm run build` in the cloud and needs the password another way.
+
+### Do this before the next deploy:
+
+**Where to find it (Netlify’s new menu names):**
+
+1. Go to **[https://app.netlify.com](https://app.netlify.com)**
+2. Click your site **`paneri-munnuthi`** (not the team name at the top)
+3. Left sidebar → **Project configuration** (gear icon — *not* “Deploys” or “Logs”)
+4. Click **Environment variables**
+
+**Direct link (try this):**  
+[https://app.netlify.com/sites/paneri-munnuthi/configuration/env](https://app.netlify.com/sites/paneri-munnuthi/configuration/env)
+
+If you still don’t see it: you may be on the **Team** page — click **Sites** in the top bar, then open **paneri-munnuthi** again.
+
+**Add the variable:**
+
+1. Click **Add a variable** → **Add a single variable** (or **New variable**)
+2. Set:
+   - **Key:** `VITE_SITE_PASSWORD`
+   - **Value:** your shop password (same as in `.env` on your Mac)
+   - **Scopes:** all deploy contexts (Production, Deploy previews, Branch deploys)
+3. **Save** / **Create variable**
+4. **Deploys** → **Trigger deploy** → **Deploy site**
+5. Wait until status is **Published** (green), not **Failed** (red)
 
 | Variable | Value |
 |----------|--------|
 | `VITE_SITE_PASSWORD` | Your shop password |
 
-**Site configuration → Environment variables → Add variable → Save → Trigger deploy**
+Without this step, **every GitHub deploy will fail** and the login screen will never appear.
 
 ---
 
